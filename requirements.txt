@@ -1,0 +1,13 @@
+zenml[server]
+mlflow
+fastapi
+uvicorn
+pandas
+scikit-learn
+xgboost
+pytest
+docker
+boto3
+psycopg2-binary
+prometheus-client
+evidently

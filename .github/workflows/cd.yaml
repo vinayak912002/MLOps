@@ -1,0 +1,40 @@
+name: CD Pipeline
+
+on:
+  push:
+    tags:
+      - 'v*' # Trigger on version tags
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+      
+    - name: Login to DockerHub
+      uses: docker/login-action@v2
+      with:
+        username: ${{ secrets.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
+        
+    - name: Build and push API image
+      uses: docker/build-push-action@v4
+      with:
+        context: ./services/api
+        push: true
+        tags: ${{ secrets.DOCKERHUB_USERNAME }}/credit-card-fraud-api:${{ github.ref_name }},${{ secrets.DOCKERHUB_USERNAME }}/credit-card-fraud-api:latest
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    environment: production
+    
+    steps:
+    - name: Trigger Deployment
+      run: |
+        echo "Deployment triggered for version ${{ github.ref_name }}"
+        # Insert actual deployment commands (e.g., terraform apply, kubectl apply)
